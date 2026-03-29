@@ -1,0 +1,31 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nas-worker
+  namespace: nas
+  labels:
+    app: nas-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nas-worker
+  template:
+    metadata:
+      labels:
+        app: nas-worker
+    spec:
+      containers:
+        - name: worker
+          image: ghcr.io/cezexpl/nas-worker:latest
+          envFrom:
+            - configMapRef:
+                name: nas-config
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"

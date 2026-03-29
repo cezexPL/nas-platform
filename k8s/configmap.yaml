@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nas-config
+  namespace: nas
+data:
+  NODE_ENV: "production"
+  DATABASE_URL: "postgresql://nas:nas_secret@nas-postgres:5432/nas_platform"
+  REDIS_URL: "redis://nas-redis:6379"
+  CORS_ORIGIN: "http://152.53.116.238:30300"
+  API_PORT: "4000"

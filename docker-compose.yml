@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  nas-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nas
+      POSTGRES_PASSWORD: nas_secret
+      POSTGRES_DB: nas_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nas -d nas_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  nas-redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  nas-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: "4000"
+      DATABASE_URL: postgresql://nas:nas_secret@nas-postgres:5432/nas_platform
+      REDIS_URL: redis://nas-redis:6379
+      CORS_ORIGIN: http://localhost:3000
+      NODE_ENV: development
+    depends_on:
+      nas-postgres:
+        condition: service_healthy
+      nas-redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nas-worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://nas:nas_secret@nas-postgres:5432/nas_platform
+      REDIS_URL: redis://nas-redis:6379
+      NODE_ENV: development
+    depends_on:
+      nas-postgres:
+        condition: service_healthy
+      nas-redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nas-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - nas-api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
