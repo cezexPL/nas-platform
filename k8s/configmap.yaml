@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: nas-config
-  namespace: nas
+  namespace: nas-platform
 data:
   NODE_ENV: "production"
   DATABASE_URL: "postgresql://nas:nas_secret@nas-postgres:5432/nas_platform"

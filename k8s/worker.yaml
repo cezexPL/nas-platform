@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nas-worker
-  namespace: nas
+  namespace: nas-platform
   labels:
     app: nas-worker
 spec:

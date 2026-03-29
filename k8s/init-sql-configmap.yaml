@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: nas-init-sql
-  namespace: nas
+  namespace: nas-platform
 data:
   init.sql: |
     CREATE EXTENSION IF NOT EXISTS "pgcrypto";
